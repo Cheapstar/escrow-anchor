@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
-
+mod state;
+mod instructions;
 declare_id!("Fo2BNUqNcVqDGCfgTbPAz7edYSsKVz84Vwr1g55SSPtR");
 
 #[program]
@@ -12,5 +13,4 @@ pub mod escrow_anchor {
     }
 }
 
-#[derive(Accounts)]
-pub struct Initialize {}
+
