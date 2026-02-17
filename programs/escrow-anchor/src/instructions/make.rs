@@ -50,14 +50,15 @@ pub struct Make<'info> {
 
 impl<'info> Make<'info> {
     // So basically in this instruction we will transfer token from maker_ata to escrow_ata 
-    pub fn initialize(&mut self,amount:u64)->Result<()>{
+    pub fn initialize(&mut self,amount:u64,seed:u64,bumps:&MakeBumps)->Result<()>{
 
         self.escrow.set_inner(Escrow{
+            seed:seed,
             amount:amount,
             mint_a:self.mint_a.key(),
-            mint_b:self.mint_a.key(),
+            mint_b:self.mint_b.key(),
             maker:*self.maker.key,
-            bump:self.escrow.bump
+            bump:bumps.escrow
         });
         Ok(())
     }
