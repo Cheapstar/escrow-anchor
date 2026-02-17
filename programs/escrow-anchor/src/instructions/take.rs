@@ -1,9 +1,9 @@
 
 use anchor_lang::prelude::*;
 use anchor_spl::{associated_token::AssociatedToken,token_interface::{Mint, TokenAccount, TokenInterface,transfer_checked,close_account,CloseAccount,TransferChecked}};
-use crate::state::escrow::Escrow;
+use crate::{error::EscrowError, state::escrow::Escrow};
 
-
+const FIVE_DAYS:i64 = 5*24*60*60;
 // this needs to do 
 // 1. taker_ata_b to maker_ata_b
 // 2. vault to taker_ata_a 
@@ -74,6 +74,8 @@ pub struct Take<'info> {
 impl<'info> Take<'info> {
 
     pub fn deposit(&mut self)->Result<()>{
+        require!(self.escrow.created_at + FIVE_DAYS < Clock::get()?.unix_timestamp, EscrowError::TooEarlyToTake);
+
 
         // 1. taker_ata_b to maker_ata_b
         let cpi_program = self.token_program.to_account_info();
@@ -88,7 +90,6 @@ impl<'info> Take<'info> {
     }
 
     pub fn withdraw_and_close_account(&mut self)->Result<()>{
-
         let bump = self.escrow.bump;
     let amount = self.escrow.amount;  // ← cache this!
 

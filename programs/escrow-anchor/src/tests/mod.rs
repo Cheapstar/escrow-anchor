@@ -3,7 +3,7 @@
 mod tests {
     use std::str::FromStr;
 
-    use anchor_lang::{AccountDeserialize, InstructionData, Key, ToAccountMetas, prelude::msg, solana_program::program_pack::Pack};
+    use anchor_lang::{AccountDeserialize, InstructionData, Key, ToAccountMetas, prelude::{Clock, msg}, solana_program::program_pack::Pack};
     use anchor_spl::associated_token::{self, spl_associated_token_account::{self, tools::account}};
     use litesvm::LiteSVM;
     use litesvm_token::{CreateAssociatedTokenAccount, CreateMint, MintTo, spl_token};
@@ -103,7 +103,7 @@ mod tests {
             let sx = self.svm.send_transaction(tx).unwrap();
 
             // Log transaction details
-            msg!("\n\nMake transaction sucessfull");
+            msg!("\n\nTake transaction sucessfull");
             msg!("CUs Consumed: {}", sx.compute_units_consumed);
             msg!("Tx Signature: {}", sx.signature);
         }
@@ -131,7 +131,7 @@ mod tests {
             let sx = self.svm.send_transaction(tx).unwrap();
 
                    // Log transaction details
-            msg!("\n\nMake transaction sucessfull");
+            msg!("\n\nRefund transaction sucessfull");
             msg!("CUs Consumed: {}", sx.compute_units_consumed);
             msg!("Tx Signature: {}", sx.signature);
         }
@@ -251,7 +251,10 @@ mod tests {
 
 
     #[test]
-    fn test_take() {
+    fn test_take_delay() {
+
+        const FIVE_DAYS:i64 = 5*24*60*60;
+
         let mut test_config:TestConfig = setup();
         let transfer_amount: u64 = 10; // 10 tokens
 
@@ -261,13 +264,39 @@ mod tests {
         test_config.assert_ata(&test_config.maker,&test_config.mint_a,&test_config.maker_ata_a,999999990);
         test_config.assert_escrow(transfer_amount);
 
-
+        // advance time past 5 days
+        test_config.svm.warp_to_slot(5 * 24 * 60 * 60 / 400);
+        test_config.svm.set_sysvar(&Clock {
+            unix_timestamp: FIVE_DAYS + 1,
+            ..Default::default()
+        });
         test_config.take();
 
+        msg!("From Taker_Ata_a -> Maker_Ata_a");
         test_config.assert_ata(&test_config.taker.pubkey(), &test_config.mint_b, &test_config.taker_ata_b, 999999990);
         test_config.assert_ata(&test_config.taker.pubkey(), &test_config.mint_a, &test_config.taker_ata_a, 10);
         test_config.assert_ata(&test_config.maker, &test_config.mint_b, &test_config.maker_ata_b, 10);
     }
+    // #[test]
+    // fn test_take() {
+
+
+    //     let mut test_config:TestConfig = setup();
+    //     let transfer_amount: u64 = 10; // 10 tokens
+
+    //     test_config.make(transfer_amount, 123u64);
+
+    //     test_config.assert_vault(transfer_amount);
+    //     test_config.assert_ata(&test_config.maker,&test_config.mint_a,&test_config.maker_ata_a,999999990);
+    //     test_config.assert_escrow(transfer_amount);
+
+
+
+    //     msg!("From Taker_Ata_a -> Maker_Ata_a");
+    //     test_config.assert_ata(&test_config.taker.pubkey(), &test_config.mint_b, &test_config.taker_ata_b, 999999990);
+    //     test_config.assert_ata(&test_config.taker.pubkey(), &test_config.mint_a, &test_config.taker_ata_a, 10);
+    //     test_config.assert_ata(&test_config.maker, &test_config.mint_b, &test_config.maker_ata_b, 10);
+    // }
 
     #[test]
     fn refund(){
