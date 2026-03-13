@@ -73,9 +73,7 @@ mod tests {
             let tx = Transaction::new(&[&self.payer], message, self.svm.latest_blockhash());
 
             let result = self.svm.send_transaction(tx).unwrap();
-            for log in &result.logs {
-                println!("{}", log);
-            }
+
             println!("{}", result.pretty_logs());
 
             // Log transaction details
@@ -109,9 +107,7 @@ mod tests {
             let tx = Transaction::new(&[&self.taker], message, self.svm.latest_blockhash());
 
             let result = self.svm.send_transaction(tx).unwrap();
-            for log in &result.logs {
-                println!("{}", log);
-            }
+
             println!("{}", result.pretty_logs());
 
             // Log transaction details
@@ -142,9 +138,7 @@ mod tests {
             let tx = Transaction::new(&[&self.payer], messsage, self.svm.latest_blockhash());
 
             let result = self.svm.send_transaction(tx).unwrap();
-            for log in &result.logs {
-                println!("{}", log);
-            }
+
             println!("{}", result.pretty_logs());
 
             // Log transaction details
